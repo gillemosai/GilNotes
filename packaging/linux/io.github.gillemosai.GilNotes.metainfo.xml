@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.gillemosai.GilNotes</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>GilNotes</name>
+  <summary>Sticky notes with rich text, images and emojis</summary>
+  <summary xml:lang="pt-BR">Notas adesivas com formatação rica, imagens e emojis</summary>
+  <developer id="io.github.gillemosai">
+    <name>Gil Lemos</name>
+  </developer>
+  <description>
+    <p>GilNotes puts sticky notes on your screen that do much more than plain text: format your notes, paste images that fit the note, and add emojis without leaving the keyboard.</p>
+    <ul>
+      <li>Rich text: font, size, color, bold, italic, underline, strikethrough and highlight</li>
+      <li>Pasted images fit the note and can be resized by dragging their corners</li>
+      <li>Built-in emoji picker with search, recent emojis and skin tones</li>
+      <li>Checklists, lists and alignment</li>
+      <li>Note colors, default font, image size and many other settings</li>
+    </ul>
+    <p xml:lang="pt-BR">O GilNotes coloca na sua tela notas adesivas que vão além do texto simples.</p>
+  </description>
+  <launchable type="desktop-id">io.github.gillemosai.GilNotes.desktop</launchable>
+  <url type="homepage">https://github.com/gillemosai/GilNotes</url>
+  <url type="bugtracker">https://github.com/gillemosai/GilNotes/issues</url>
+  <url type="vcs-browser">https://github.com/gillemosai/GilNotes</url>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="0.1.0" date="2026-12-05">
+      <description>
+        <p>First preview: notes, rich text, resizable images and emoji picker.</p>
+      </description>
+    </release>
+  </releases>
+</component>

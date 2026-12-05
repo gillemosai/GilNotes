@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=GilNotes
+GenericName=Sticky Notes
+GenericName[pt_BR]=Notas adesivas
+Comment=Sticky notes on your screen with rich text, images and emojis
+Comment[pt_BR]=Notas adesivas na tela com formatação rica, imagens e emojis
+Exec=gilnotes
+Icon=io.github.gillemosai.GilNotes
+Terminal=false
+Categories=Utility;
+Keywords=notes;sticky;post-it;memo;notas;lembrete;
+StartupNotify=true
+StartupWMClass=gilnotes
