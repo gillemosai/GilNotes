@@ -71,14 +71,22 @@ Mais detalhes em [docs/WAYLAND.md](docs/WAYLAND.md).
 
 ## Desenvolvimento
 
-Requisitos: [Rust](https://rustup.rs), Node.js 22 e as [dependências do Tauri](https://v2.tauri.app/start/prerequisites/) para o seu sistema.
-
 ```bash
 npm install
+npm run doctor        # confere se falta algo no seu computador e mostra como instalar
 npm run tauri dev     # abre o app em modo de desenvolvimento
 npm run check         # tipos + testes do núcleo em Rust
 npm run tauri build   # gera os pacotes do seu sistema
 ```
+
+Você precisa de Node.js 22, [Rust](https://rustup.rs) e algumas bibliotecas do sistema. O `npm run doctor` diz exatamente o que falta e o comando para instalar.
+
+> **Apareceu `cargo: not found`?** É o Rust que falta. No Linux:
+> ```bash
+> curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+> source "$HOME/.cargo/env"
+> ```
+> No Windows, instale pelo https://rustup.rs e abra um terminal novo. Guia completo por sistema (Ubuntu, Fedora, Arch, openSUSE, Windows) em [docs/DESENVOLVIMENTO.md](docs/DESENVOLVIMENTO.md).
 
 Estrutura:
 
@@ -87,7 +95,8 @@ src/                 interface (TypeScript + editor TipTap)
 src-tauri/           núcleo em Rust (janelas, bandeja, arquivos)
 packaging/linux/     .desktop e metainfo (Flatpak/Flathub)
 packaging/windows/   manifesto e script do pacote MSIX
-docs/                Wayland, Windows/Store, Flatpak e roadmap
+docs/                desenvolvimento, Wayland, Windows/Store, Flatpak e roadmap
+scripts/doctor.mjs   checagem de pré-requisitos (npm run doctor)
 ```
 
 ## Pacotes

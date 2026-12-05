@@ -32,6 +32,8 @@ jobs:
           workspaces: src-tauri
 
       - run: npm ci
+      - name: Checagem de pré-requisitos
+        run: npm run doctor
       - name: Tipos e build da interface
         run: npm run build
       - name: Testes do núcleo em Rust

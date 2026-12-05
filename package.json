@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri",
-    "check": "tsc --noEmit && cargo test --manifest-path src-tauri/Cargo.toml"
+    "tauri": "node scripts/doctor.mjs --quiet && tauri",
+    "check": "tsc --noEmit && cargo test --manifest-path src-tauri/Cargo.toml",
+    "doctor": "node scripts/doctor.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",
