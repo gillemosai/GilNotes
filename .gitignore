@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 target-msix/
+packaging/flatpak/gilnotes.deb
+build-flatpak/
+.flatpak-builder/

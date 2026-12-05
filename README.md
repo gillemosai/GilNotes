@@ -48,6 +48,59 @@ Os apps de nota adesiva que existem hoje fazem pouco: no Windows, a imagem colad
   </tr>
 </table>
 
+## Instalar
+
+Baixe o arquivo do seu sistema na página de **[Releases](https://github.com/gillemosai/GilNotes/releases/latest)**.
+
+### Ubuntu, Zorin OS, Linux Mint, Pop!_OS, Debian
+
+Baixe o `GilNotes_..._amd64.deb` e, na pasta onde ele está:
+
+```bash
+sudo apt install ./GilNotes_*_amd64.deb
+```
+
+Ou dê dois cliques no arquivo e instale pela loja de aplicativos do sistema.
+
+### Fedora, openSUSE
+
+Baixe o `GilNotes-...x86_64.rpm` e:
+
+```bash
+sudo dnf install ./GilNotes-*.x86_64.rpm      # Fedora
+sudo zypper install ./GilNotes-*.x86_64.rpm   # openSUSE
+```
+
+### Arch, Manjaro e qualquer outro Linux (AppImage)
+
+O AppImage roda sem instalar:
+
+```bash
+chmod +x GilNotes_*_amd64.AppImage
+./GilNotes_*_amd64.AppImage
+```
+
+No Arch, se der erro de FUSE: `sudo pacman -S fuse2`.
+
+### Flatpak (qualquer Linux)
+
+Enquanto o GilNotes não está no Flathub, baixe o `GilNotes.flatpak` e:
+
+```bash
+flatpak install --user ./GilNotes.flatpak
+flatpak run io.github.gillemosai.GilNotes
+```
+
+Se o Flatpak pedir o runtime do GNOME, adicione o Flathub antes: `flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo`.
+
+### Windows 10 e 11
+
+Baixe o `GilNotes_..._x64-setup.exe` (ou o `.msi`) e dê dois cliques. Os instaladores ainda não são assinados, então o Windows pode mostrar o aviso do SmartScreen: clique em **Mais informações > Executar assim mesmo**. A versão da Microsoft Store está a caminho.
+
+### Rodar direto do código
+
+Veja [Desenvolvimento](#desenvolvimento).
+
 ## Atalhos
 
 | Atalho | Ação |
@@ -102,9 +155,9 @@ scripts/doctor.mjs   checagem de pré-requisitos (npm run doctor)
 ## Pacotes
 
 - **Windows:** `.msi`, `.exe` e `.msix` (Microsoft Store). Veja [docs/WINDOWS.md](docs/WINDOWS.md).
-- **Linux:** `.deb`, `.rpm` e AppImage hoje; Flatpak a caminho. Veja [docs/FLATPAK.md](docs/FLATPAK.md).
+- **Linux:** `.deb`, `.rpm`, AppImage e `.flatpak` (build local; Flathub a caminho). Veja [docs/FLATPAK.md](docs/FLATPAK.md).
 
-Os pacotes saem pelo GitHub Actions ao criar uma tag `v*`.
+Os pacotes saem pelo GitHub Actions e são publicados em Releases ao criar uma tag `v*`.
 
 ## Uso de IA neste projeto
 

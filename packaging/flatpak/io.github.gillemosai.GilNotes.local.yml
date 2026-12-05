@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# Manifesto Flatpak para BUILD LOCAL e testes (feito com ajuda de IA).
+#
+# NÃO envie este arquivo ao Flathub: a política do Flathub proíbe manifestos
+# com conteúdo gerado ou assistido por IA. O manifesto do Flathub deve ser
+# escrito à mão pelo mantenedor (roteiro em docs/FLATPAK.md).
+#
+# Este manifesto empacota o .deb que o Tauri gera. Uso:
+#   npm run tauri build -- --bundles deb
+#   cp src-tauri/target/release/bundle/deb/GilNotes_*_amd64.deb packaging/flatpak/gilnotes.deb
+#   flatpak-builder --user --install --force-clean --install-deps-from=flathub \
+#     build-flatpak packaging/flatpak/io.github.gillemosai.GilNotes.local.yml
+#   flatpak run io.github.gillemosai.GilNotes
+# ---------------------------------------------------------------------------
+id: io.github.gillemosai.GilNotes
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: gilnotes
+
+finish-args:
+  - --socket=wayland
+  # x11 (e não fallback-x11) para o Modo compatibilidade funcionar no Wayland.
+  - --socket=x11
+  - --share=ipc
+  - --device=dri
+  # Ícone na bandeja.
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --filesystem=xdg-run/tray-icon:create
+
+modules:
+  - name: gilnotes
+    buildsystem: simple
+    sources:
+      - type: file
+        path: gilnotes.deb
+      - type: file
+        path: ../linux/io.github.gillemosai.GilNotes.desktop
+      - type: file
+        path: ../linux/io.github.gillemosai.GilNotes.metainfo.xml
+      - type: file
+        path: ../icon/gilnotes.svg
+      - type: file
+        path: ../../LICENSE
+    build-commands:
+      - ar -x gilnotes.deb
+      - tar -xf data.tar.gz
+      - install -Dm755 usr/bin/gilnotes /app/bin/gilnotes
+      - install -Dm644 io.github.gillemosai.GilNotes.desktop /app/share/applications/io.github.gillemosai.GilNotes.desktop
+      - install -Dm644 io.github.gillemosai.GilNotes.metainfo.xml /app/share/metainfo/io.github.gillemosai.GilNotes.metainfo.xml
+      - install -Dm644 gilnotes.svg /app/share/icons/hicolor/scalable/apps/io.github.gillemosai.GilNotes.svg
+      - install -Dm644 LICENSE /app/share/licenses/io.github.gillemosai.GilNotes/LICENSE

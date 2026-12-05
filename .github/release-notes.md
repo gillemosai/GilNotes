@@ -1,0 +1,15 @@
+Primeira prévia do GilNotes: notas adesivas na tela com formatação rica, imagens que se ajustam à nota e seletor de emojis.
+
+## Qual arquivo baixar
+
+| Sistema | Arquivo |
+|---|---|
+| Ubuntu, Zorin, Mint, Pop!_OS, Debian | `GilNotes_..._amd64.deb` |
+| Fedora, openSUSE | `GilNotes-...x86_64.rpm` |
+| Qualquer Linux (sem instalar) | `GilNotes_..._amd64.AppImage` |
+| Qualquer Linux com Flatpak | `GilNotes.flatpak` |
+| Windows 10 e 11 | o arquivo `...-setup.exe` (mais simples) ou o `.msi` |
+
+Instruções de instalação: https://github.com/gillemosai/GilNotes#instalar
+
+> Versão de prévia: funciona, mas ainda muda bastante. Os instaladores do Windows ainda não são assinados, então o Windows pode mostrar o aviso do SmartScreen ("Mais informações" > "Executar assim mesmo").

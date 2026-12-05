@@ -21,7 +21,8 @@
 
 ## v0.3
 - [ ] Extensão companheira do GNOME (posição e camada via D-Bus)
-- [ ] Manifesto Flatpak (escrito à mão) e submissão ao Flathub
+- [x] Flatpak local (gerado nas Releases)
+- [ ] Manifesto Flatpak do Flathub (escrito à mão) e submissão
 - [ ] Submissão à Microsoft Store
 
 ## Depois

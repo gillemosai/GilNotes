@@ -33,6 +33,25 @@ jobs:
             src-tauri/target/release/bundle/rpm/*.rpm
             src-tauri/target/release/bundle/appimage/*.AppImage
 
+  flatpak:
+    needs: linux
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-48
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: gilnotes-linux, path: linux-pkgs }
+      - name: Copia o .deb para o manifesto local
+        run: cp linux-pkgs/deb/*.deb packaging/flatpak/gilnotes.deb
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          manifest-path: packaging/flatpak/io.github.gillemosai.GilNotes.local.yml
+          bundle: GilNotes.flatpak
+          artifact-name: gilnotes-flatpak
+          cache-key: flatpak-${{ github.sha }}
+
   windows:
     runs-on: windows-latest
     steps:
@@ -60,13 +79,22 @@ jobs:
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, windows]
+    needs: [linux, flatpak, windows]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: artifacts }
-      - name: Rascunho de release no GitHub
+      - name: Publica a versão no GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          draft: true
-          files: artifacts/**/*
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
+          body_path: .github/release-notes.md
+          files: |
+            artifacts/**/*.deb
+            artifacts/**/*.rpm
+            artifacts/**/*.AppImage
+            artifacts/**/*.flatpak
+            artifacts/**/*.msi
+            artifacts/**/*-setup.exe
+            artifacts/**/*.msix
