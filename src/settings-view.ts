@@ -34,7 +34,7 @@ export async function mountSettings(root: HTMLElement) {
 
       <fieldset>
         <legend>Imagens</legend>
-        <label>Largura da imagem colada: <output name="imgOut"></output>% da nota
+        <label><span>Largura da imagem colada: <output name="imgOut"></output>% da nota</span>
           <input type="range" name="imageWidthPercent" min="20" max="100" step="5" />
         </label>
         <label class="check"><input type="checkbox" name="imagesFollowNote" /> Imagem nunca passa da largura da nota (encolhe junto)</label>

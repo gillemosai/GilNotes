@@ -55,7 +55,7 @@ fn open_settings_window(app: &AppHandle) -> tauri::Result<()> {
     }
     WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("index.html?view=settings".into()))
         .title("GilNotes · Configurações")
-        .inner_size(520.0, 640.0)
+        .inner_size(520.0, 720.0)
         .build()?;
     Ok(())
 }

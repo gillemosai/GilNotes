@@ -1,6 +1,29 @@
-# GilNotes
+<p align="center">
+  <img src="packaging/icon/gilnotes.svg" width="96" alt="Ícone do GilNotes" />
+</p>
 
-Notas adesivas na tela para **Linux (GNOME e KDE)** e **Windows**, com o que falta nos apps de nota atuais:
+<h1 align="center">GilNotes</h1>
+
+<p align="center">
+  Notas adesivas na tela para <b>Linux (GNOME e KDE)</b> e <b>Windows</b>,<br />
+  com formatação rica, imagens que se ajustam à nota e emojis.
+</p>
+
+<p align="center">
+  <a href="https://github.com/gillemosai/GilNotes/actions/workflows/ci.yml"><img src="https://github.com/gillemosai/GilNotes/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-blue" alt="Licença GPL-3.0" /></a>
+  <img src="https://img.shields.io/badge/Linux-GNOME%20%7C%20KDE-informational" alt="Linux GNOME e KDE" />
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-informational" alt="Windows 10 e 11" />
+  <img src="https://img.shields.io/badge/feito%20com-Tauri%202-24c8db" alt="Feito com Tauri 2" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="Três notas do GilNotes: uma com checklist e formatação, uma com imagem colada e outra com o seletor de emojis aberto" />
+</p>
+
+## Por que mais um app de notas?
+
+Os apps de nota adesiva que existem hoje fazem pouco: no Windows, a imagem colada entra gigante; no GNOME, os widgets são extensões que quebram a cada versão nova; e quase nenhum deixa mudar fonte, cor ou tamanho do texto. O GilNotes resolve isso:
 
 - **Imagem colada que se ajusta à nota.** Cole uma imagem de qualquer tamanho e ela entra com a largura da nota. Depois é só arrastar os cantos para aumentar ou diminuir, mantendo a proporção.
 - **Formatação de verdade:** fonte, tamanho, cor do texto, marca-texto, negrito, itálico, sublinhado, tachado, listas, checklist e alinhamento.
@@ -9,6 +32,21 @@ Notas adesivas na tela para **Linux (GNOME e KDE)** e **Windows**, com o que fal
 - **Seus dados ficam no seu computador.** Cada nota é um arquivo JSON e as imagens ficam em arquivos separados.
 
 > Status: **versão de prévia (0.1)**. Funciona, mas ainda está mudando bastante.
+
+## Veja funcionando
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/imagem-redimensionavel.gif" width="300" alt="Imagem de 1600 pixels colada na nota, entrando com a largura da nota e sendo redimensionada pelo canto" /><br />
+      <sub>Uma imagem de 1600 px entra com a largura da nota e você ajusta pelos cantos.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/configuracoes.png" width="320" alt="Janela de configurações do GilNotes" /><br />
+      <sub>Cor, fonte, tamanho, largura das imagens, tema e comportamento das janelas.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Atalhos
 
