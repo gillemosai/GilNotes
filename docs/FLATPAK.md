@@ -26,6 +26,8 @@ flatpak-builder --user --install --force-clean --install-deps-from=flathub \
 flatpak run io.github.gillemosai.GilNotes
 ```
 
+O manifesto também compila a `libayatana-appindicator` (ícone da bandeja). O runtime do GNOME não traz essa biblioteca e, sem ela, o GilNotes fecha logo ao abrir com o erro `Failed to load ayatana-appindicator3 or appindicator3 dynamic library`. Foi o que aconteceu com o Flatpak da v0.1.0. O manifesto do Flathub precisa resolver isso também (o Flathub tem uma receita pronta em `flathub/shared-modules`).
+
 ## 2. Regras do Flathub que afetam o GilNotes
 
 Conferidas na página oficial de [requisitos](https://docs.flathub.org/docs/for-app-authors/requirements) em dezembro de 2026 (a página não informa a data de cada regra):
