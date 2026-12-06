@@ -59,7 +59,7 @@ export async function mountNote(root: HTMLElement, id: string) {
         <select data-cmd="font" title="Fonte">
           ${FONTS.map((f) => `<option value="${f.value}">${f.name}</option>`).join("")}
         </select>
-        <select data-cmd="size" title="Tamanho da fonte">
+        <select data-cmd="size" title="Tamanho da fonte (Ctrl+[ diminui, Ctrl+] aumenta)">
           ${FONT_SIZES.map((s) => `<option value="${s}">${s}</option>`).join("")}
         </select>
         ${btn("bold", "Negrito (Ctrl+B)", "<b>B</b>")}
@@ -292,13 +292,43 @@ export async function mountNote(root: HTMLElement, id: string) {
     if (cmd && actions[cmd]) actions[cmd]();
   });
 
-  fontSel.addEventListener("change", () => editor.chain().focus().setFontFamily(fontSel.value).run());
-  sizeSel.addEventListener("change", () => editor.chain().focus().setFontSize(`${sizeSel.value}px`).run());
+  /*
+   * No WebKitGTK (Linux), clicar numa caixa de seleção ou no seletor de cor
+   * desfaz a seleção do texto antes do "change" chegar. Por isso a seleção é
+   * guardada no instante do clique e devolvida antes de aplicar o estilo.
+   */
+  let savedSel: { from: number; to: number } | null = null;
+  const toolbarEl = $<HTMLDivElement>(".toolbar");
+  const rememberSelection = () => {
+    const { from, to } = editor.state.selection;
+    savedSel = { from, to };
+  };
+  toolbarEl.addEventListener("pointerdown", rememberSelection, true);
+  toolbarEl.addEventListener("focusin", () => savedSel ?? rememberSelection());
+  const styled = () => {
+    const chain = editor.chain().focus();
+    const max = editor.state.doc.content.size;
+    if (savedSel && savedSel.to <= max) chain.setTextSelection(savedSel);
+    return chain;
+  };
+  editor.on("focus", () => (savedSel = null));
+
+  /** Muda o tamanho da seleção para o próximo da lista (passo +1 ou -1). */
+  function stepFontSize(step: 1 | -1) {
+    const style = editor.getAttributes("textStyle");
+    const now = style.fontSize ? parseInt(style.fontSize, 10) : current.fontSize;
+    const next =
+      step > 0 ? FONT_SIZES.find((s) => s > now) ?? FONT_SIZES[FONT_SIZES.length - 1] : [...FONT_SIZES].reverse().find((s) => s < now) ?? FONT_SIZES[0];
+    editor.chain().focus().setFontSize(`${next}px`).run();
+  }
+
+  fontSel.addEventListener("change", () => styled().setFontFamily(fontSel.value).run());
+  sizeSel.addEventListener("change", () => styled().setFontSize(`${sizeSel.value}px`).run());
   $<HTMLInputElement>("[data-cmd=textColor]").addEventListener("input", (e) =>
-    editor.chain().focus().setColor((e.target as HTMLInputElement).value).run(),
+    styled().setColor((e.target as HTMLInputElement).value).run(),
   );
   $<HTMLInputElement>("[data-cmd=highlight]").addEventListener("input", (e) =>
-    editor.chain().focus().toggleHighlight({ color: (e.target as HTMLInputElement).value }).run(),
+    styled().toggleHighlight({ color: (e.target as HTMLInputElement).value }).run(),
   );
 
   // Atalhos que não são do editor.
@@ -307,6 +337,11 @@ export async function mountNote(root: HTMLElement, id: string) {
     if (mod && ev.key.toLowerCase() === "n") {
       ev.preventDefault();
       actions.new();
+    } else if (mod && !ev.shiftKey && !ev.altKey && (ev.key === "[" || ev.key === "]")) {
+      // Ctrl+[ diminui e Ctrl+] aumenta a fonte. Usa a tecla digitada (e não
+      // a posição física) para funcionar igual no teclado ABNT2 e no americano.
+      ev.preventDefault();
+      stepFontSize(ev.key === "]" ? 1 : -1);
     } else if (mod && ev.key === ".") {
       ev.preventDefault();
       actions.emoji();

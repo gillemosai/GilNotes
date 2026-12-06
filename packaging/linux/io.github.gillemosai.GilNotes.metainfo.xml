@@ -40,6 +40,11 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.1.1" date="2026-12-06">
+      <description>
+        <p>Font and size boxes are readable on dark system themes, changing the size of selected text works on Linux, and new shortcuts Ctrl+] and Ctrl+[ grow and shrink the font.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-05">
       <description>
         <p>First preview: notes, rich text, resizable images and emoji picker.</p>
