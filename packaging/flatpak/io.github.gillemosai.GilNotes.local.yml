@@ -33,6 +33,19 @@ modules:
   # fecha na hora se ela não existir. O runtime do GNOME não traz essa
   # biblioteca, então ela é compilada aqui (receita baseada nos
   # flathub/shared-modules, commit 34add58).
+  # Só para compilar a libdbusmenu (apagado no fim).
+  - name: intltool
+    cleanup:
+      - '*'
+    sources:
+      - type: archive
+        url: https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz
+        mirror-urls:
+          - https://gstreamer.freedesktop.org/src/mirror/intltool-0.51.0.tar.gz
+        sha256: 67c74d94196b153b774ab9f89b2fa6c6ba79352407037c8c14d5aeb334e959cd
+      - type: patch
+        path: patches/intltool-perl5.26-regex-fixes.patch
+
   - name: libdbusmenu
     buildsystem: autotools
     build-options:
