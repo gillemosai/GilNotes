@@ -109,6 +109,7 @@ Veja [Desenvolvimento](#desenvolvimento).
 | `Ctrl + .` | Emojis |
 | `Ctrl + B` / `I` / `U` | Negrito / itálico / sublinhado |
 | `Ctrl + Shift + S` | Tachado |
+| `Ctrl + ]` / `Ctrl + [` | Aumentar / diminuir a fonte do texto selecionado |
 | `Ctrl + V` | Colar texto ou imagem |
 
 ## GNOME, KDE e Wayland

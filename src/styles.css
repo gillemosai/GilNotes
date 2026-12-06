@@ -28,7 +28,9 @@ body { background: var(--ui-bg); color: var(--ui-fg); overflow: hidden; }
   background: var(--note-bg);
   color: var(--note-fg);
 }
-.note.dark { --note-fg: #f2f2f2; }
+.note.dark { --note-fg: #f2f2f2; color-scheme: dark; }
+/* Os controles da nota seguem a cor da nota, não o tema do sistema. */
+.note { color-scheme: light; }
 
 .titlebar {
   display: flex;
@@ -68,16 +70,37 @@ body { background: var(--ui-bg); color: var(--ui-fg); overflow: hidden; }
   padding: 3px 6px;
   border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
 }
+/*
+ * A caixa de seleção é desenhada por nós (appearance: none). Sem isso, no
+ * Linux com tema escuro o WebKitGTK pinta a caixa de preto e o texto da
+ * fonte/tamanho some.
+ */
 .toolbar select {
+  -webkit-appearance: none;
+  appearance: none;
   height: 26px;
-  max-width: 110px;
-  border: 0;
+  max-width: 120px;
+  padding: 0 22px 0 8px;
+  border: 1px solid color-mix(in srgb, var(--note-fg) 18%, transparent);
   border-radius: 6px;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  color: inherit;
+  background-color: color-mix(in srgb, var(--note-bg) 70%, #fff 30%);
+  background-image: linear-gradient(45deg, transparent 50%, var(--note-fg) 50%),
+    linear-gradient(135deg, var(--note-fg) 50%, transparent 50%);
+  background-position: calc(100% - 12px) 11px, calc(100% - 8px) 11px;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  color: var(--note-fg);
+  font: inherit;
   font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.toolbar select option { color: #1f2328; }
+.toolbar select[data-cmd="size"] { width: 58px; }
+.note.dark .toolbar select { background-color: color-mix(in srgb, var(--note-bg) 80%, #000 20%); }
+.toolbar select:hover { border-color: color-mix(in srgb, var(--note-fg) 35%, transparent); }
+.toolbar select:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+.toolbar select option { color: #1f2328; background: #fff; }
 .color-pick { position: relative; font-weight: 700; }
 .color-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
