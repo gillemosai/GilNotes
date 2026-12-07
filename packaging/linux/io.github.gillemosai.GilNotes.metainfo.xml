@@ -40,19 +40,28 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.1.3" date="2026-12-06">
+      <description>
+        <p>The .deb and .rpm packages now carry the app description, license and release notes, so software centers show them.</p>
+        <p xml:lang="pt-BR">Os pacotes .deb e .rpm agora levam a descrição, a licença e as novidades de cada versão, e a loja de aplicativos passa a mostrá-las.</p>
+      </description>
+    </release>
     <release version="0.1.2" date="2026-12-06">
       <description>
         <p>Flatpak build now includes the tray icon library, so the tray icon shows up in the Flatpak package.</p>
+        <p xml:lang="pt-BR">O pacote Flatpak agora inclui a biblioteca do ícone da bandeja, e o ícone aparece na bandeja.</p>
       </description>
     </release>
     <release version="0.1.1" date="2026-12-06">
       <description>
         <p>Font and size boxes are readable on dark system themes, changing the size of selected text works on Linux, and new shortcuts Ctrl+] and Ctrl+[ grow and shrink the font.</p>
+        <p xml:lang="pt-BR">As caixas de fonte e tamanho ficam legíveis no tema escuro, mudar o tamanho do texto selecionado funciona no Linux e os novos atalhos Ctrl+] e Ctrl+[ aumentam e diminuem a fonte.</p>
       </description>
     </release>
     <release version="0.1.0" date="2026-12-05">
       <description>
         <p>First preview: notes, rich text, resizable images and emoji picker.</p>
+        <p xml:lang="pt-BR">Primeira prévia: notas, texto formatado, imagens redimensionáveis e seletor de emojis.</p>
       </description>
     </release>
   </releases>

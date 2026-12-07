@@ -44,3 +44,7 @@ jobs:
           sudo apt-get install -y appstream desktop-file-utils
           desktop-file-validate packaging/linux/io.github.gillemosai.GilNotes.desktop
           appstreamcli validate --no-net packaging/linux/io.github.gillemosai.GilNotes.metainfo.xml
+          appstreamcli validate --no-net packaging/linux/deb/io.github.gillemosai.GilNotes.metainfo.xml
+          # A cópia do .deb só pode diferir no nome do .desktop (launchable)
+          diff <(sed 's/GilNotes\.desktop/X/;s/io\.github\.gillemosai\.X/X/' packaging/linux/io.github.gillemosai.GilNotes.metainfo.xml) \
+               <(sed 's/GilNotes\.desktop/X/;s/io\.github\.gillemosai\.X/X/' packaging/linux/deb/io.github.gillemosai.GilNotes.metainfo.xml)
