@@ -1,6 +1,6 @@
 [package]
 name = "gilnotes"
-version = "0.1.1"
+version = "0.1.2"
 description = "GilNotes: notas adesivas na tela com formatação rica, imagens e emojis"
 authors = ["Gil Lemos"]
 license = "GPL-3.0-or-later"

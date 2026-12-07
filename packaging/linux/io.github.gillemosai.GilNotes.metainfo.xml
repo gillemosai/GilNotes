@@ -40,6 +40,11 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.1.2" date="2026-12-06">
+      <description>
+        <p>Flatpak build now includes the tray icon library, so the tray icon shows up in the Flatpak package.</p>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-12-06">
       <description>
         <p>Font and size boxes are readable on dark system themes, changing the size of selected text works on Linux, and new shortcuts Ctrl+] and Ctrl+[ grow and shrink the font.</p>
