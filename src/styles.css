@@ -71,13 +71,11 @@ body { background: var(--ui-bg); color: var(--ui-fg); overflow: hidden; }
   border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
 }
 /*
- * A caixa de seleção é desenhada por nós (appearance: none). Sem isso, no
- * Linux com tema escuro o WebKitGTK pinta a caixa de preto e o texto da
- * fonte/tamanho some.
+ * Menus de fonte e tamanho desenhados por nós. O <select> nativo do
+ * WebKitGTK pinta a caixa de preto no tema escuro e tira o foco do editor.
  */
-.toolbar select {
-  -webkit-appearance: none;
-  appearance: none;
+.dd { position: relative; }
+.dd-btn {
   height: 26px;
   max-width: 120px;
   padding: 0 22px 0 8px;
@@ -92,15 +90,39 @@ body { background: var(--ui-bg); color: var(--ui-fg); overflow: hidden; }
   color: var(--note-fg);
   font: inherit;
   font-size: 12px;
-  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.dd-btn .dd-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-size .dd-btn { width: 58px; }
+.note.dark .dd-btn { background-color: color-mix(in srgb, var(--note-bg) 80%, #000 20%); }
+.dd-btn:hover { border-color: color-mix(in srgb, var(--note-fg) 35%, transparent); }
+.dd-list {
+  position: fixed;
+  z-index: 50;
+  min-width: 90px;
+  overflow-y: auto;
+  padding: 3px;
+  border: 1px solid #c9ced6;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.dd-list[hidden] { display: none; }
+.dd-item {
+  display: block;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #1f2328;
+  font-size: 13px;
+  text-align: left;
   white-space: nowrap;
   cursor: pointer;
 }
-.toolbar select[data-cmd="size"] { width: 58px; }
-.note.dark .toolbar select { background-color: color-mix(in srgb, var(--note-bg) 80%, #000 20%); }
-.toolbar select:hover { border-color: color-mix(in srgb, var(--note-fg) 35%, transparent); }
-.toolbar select:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
-.toolbar select option { color: #1f2328; background: #fff; }
+.dd-item:hover { background: #e8f0fe; }
+.dd-item.active { background: #d2e3fc; font-weight: 600; }
 .color-pick { position: relative; font-weight: 700; }
 .color-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 

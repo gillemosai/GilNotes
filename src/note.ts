@@ -56,12 +56,18 @@ export async function mountNote(root: HTMLElement, id: string) {
         ${NOTE_COLORS.map((c) => `<button type="button" class="swatch" data-color="${c.value}" title="${c.name}" style="background:${c.value}"></button>`).join("")}
       </div>
       <div class="toolbar">
-        <select data-cmd="font" title="Fonte">
-          ${FONTS.map((f) => `<option value="${f.value}">${f.name}</option>`).join("")}
-        </select>
-        <select data-cmd="size" title="Tamanho da fonte (Ctrl+[ diminui, Ctrl+] aumenta)">
-          ${FONT_SIZES.map((s) => `<option value="${s}">${s}</option>`).join("")}
-        </select>
+        <div class="dd" data-dd="font">
+          <button type="button" class="dd-btn" title="Fonte"><span class="dd-label"></span></button>
+          <div class="dd-list" hidden>
+            ${FONTS.map((f) => `<button type="button" class="dd-item" data-value="${f.value}" style="font-family:${f.value}">${f.name}</button>`).join("")}
+          </div>
+        </div>
+        <div class="dd dd-size" data-dd="size">
+          <button type="button" class="dd-btn" title="Tamanho da fonte (Ctrl+[ diminui, Ctrl+] aumenta)"><span class="dd-label"></span></button>
+          <div class="dd-list" hidden>
+            ${FONT_SIZES.map((n) => `<button type="button" class="dd-item" data-value="${n}">${n}</button>`).join("")}
+          </div>
+        </div>
         ${btn("bold", "Negrito (Ctrl+B)", "<b>B</b>")}
         ${btn("italic", "Itálico (Ctrl+I)", "<i>I</i>")}
         ${btn("underline", "Sublinhado (Ctrl+U)", "<u>U</u>")}
@@ -220,8 +226,14 @@ export async function mountNote(root: HTMLElement, id: string) {
   }
 
   // ---------- Barra de formatação ----------
-  const fontSel = $<HTMLSelectElement>("[data-cmd=font]");
-  const sizeSel = $<HTMLSelectElement>("[data-cmd=size]");
+  const fontDd = $<HTMLElement>("[data-dd=font]");
+  const sizeDd = $<HTMLElement>("[data-dd=size]");
+
+  /** Mostra o valor atual no botão do menu e marca o item escolhido. */
+  function setDdValue(dd: HTMLElement, value: string, label: string) {
+    dd.querySelector(".dd-label")!.textContent = label;
+    dd.querySelectorAll<HTMLElement>(".dd-item").forEach((it) => it.classList.toggle("active", it.dataset.value === value));
+  }
 
   function syncToolbar() {
     const marks: Record<string, string> = { bold: "bold", italic: "italic", underline: "underline", strike: "strike" };
@@ -231,9 +243,10 @@ export async function mountNote(root: HTMLElement, id: string) {
     root.querySelector("[data-cmd=bullet]")?.classList.toggle("active", editor.isActive("bulletList"));
     root.querySelector("[data-cmd=task]")?.classList.toggle("active", editor.isActive("taskList"));
     const style = editor.getAttributes("textStyle");
-    fontSel.value = style.fontFamily ?? current.fontFamily;
+    const family = style.fontFamily ?? current.fontFamily;
+    setDdValue(fontDd, family, FONTS.find((f) => f.value === family)?.name ?? "Fonte");
     const size = style.fontSize ? parseInt(style.fontSize, 10) : current.fontSize;
-    sizeSel.value = String(FONT_SIZES.includes(size) ? size : current.fontSize);
+    setDdValue(sizeDd, String(size), String(size));
   }
 
   const alignCycle = ["left", "center", "right", "justify"] as const;
@@ -322,8 +335,45 @@ export async function mountNote(root: HTMLElement, id: string) {
     editor.chain().focus().setFontSize(`${next}px`).run();
   }
 
-  fontSel.addEventListener("change", () => styled().setFontFamily(fontSel.value).run());
-  sizeSel.addEventListener("change", () => styled().setFontSize(`${sizeSel.value}px`).run());
+  /*
+   * Fonte e tamanho usam menus próprios (e não <select>): o menu nativo do
+   * WebKitGTK tira o foco do editor e a seleção do texto some antes de o
+   * estilo ser aplicado. Aqui o mousedown é cancelado, então o editor nunca
+   * perde a seleção.
+   */
+  const ddLists = Array.from(root.querySelectorAll<HTMLElement>(".dd-list"));
+  const closeMenus = () => ddLists.forEach((l) => (l.hidden = true));
+  for (const dd of [fontDd, sizeDd]) {
+    dd.addEventListener("mousedown", (ev) => ev.preventDefault());
+    dd.addEventListener("click", (ev) => {
+      const target = ev.target as HTMLElement;
+      const list = dd.querySelector<HTMLElement>(".dd-list")!;
+      const item = target.closest<HTMLElement>(".dd-item");
+      if (item) {
+        const value = item.dataset.value!;
+        const chain = editor.chain().focus();
+        (dd === fontDd ? chain.setFontFamily(value) : chain.setFontSize(`${value}px`)).run();
+        closeMenus();
+        return;
+      }
+      const wasHidden = list.hidden;
+      closeMenus();
+      if (!wasHidden) return;
+      // Posição fixa: a barra de formatação não corta o menu.
+      const r = dd.getBoundingClientRect();
+      const below = window.innerHeight - r.bottom - 8;
+      const up = below < 120 && r.top > below;
+      list.style.left = `${r.left}px`;
+      list.style.maxHeight = `${Math.max(80, Math.min(240, up ? r.top - 8 : below))}px`;
+      list.style.top = up ? "auto" : `${r.bottom + 2}px`;
+      list.style.bottom = up ? `${window.innerHeight - r.top + 2}px` : "auto";
+      list.hidden = false;
+      list.querySelector(".dd-item.active")?.scrollIntoView({ block: "nearest" });
+    });
+  }
+  document.addEventListener("mousedown", (ev) => {
+    if (!(ev.target as HTMLElement).closest(".dd")) closeMenus();
+  });
   $<HTMLInputElement>("[data-cmd=textColor]").addEventListener("input", (e) =>
     styled().setColor((e.target as HTMLInputElement).value).run(),
   );
@@ -346,6 +396,7 @@ export async function mountNote(root: HTMLElement, id: string) {
       ev.preventDefault();
       actions.emoji();
     } else if (ev.key === "Escape") {
+      closeMenus();
       closeEmoji();
       confirmEl.hidden = true;
     }
