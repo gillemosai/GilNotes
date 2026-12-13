@@ -23,10 +23,30 @@ const IMAGE_EXT: Record<string, string> = {
 
 function debounce<T extends (...a: any[]) => void>(fn: T, ms: number) {
   let t: number | undefined;
-  return (...args: Parameters<T>) => {
+  let pending: Parameters<T> | null = null;
+  const run = (...args: Parameters<T>) => {
     clearTimeout(t);
-    t = window.setTimeout(() => fn(...args), ms);
+    pending = args;
+    t = window.setTimeout(() => {
+      pending = null;
+      fn(...args);
+    }, ms);
   };
+  /** Roda já a chamada pendente (se houver) e cancela o timer. */
+  run.flush = () => {
+    clearTimeout(t);
+    if (pending) {
+      const args = pending;
+      pending = null;
+      fn(...args);
+    }
+  };
+  /** Descarta a chamada pendente. */
+  run.cancel = () => {
+    clearTimeout(t);
+    pending = null;
+  };
+  return run;
 }
 
 function btn(name: string, title: string, icon: string, extra = "") {
@@ -44,6 +64,7 @@ export async function mountNote(root: HTMLElement, id: string) {
     <div class="note">
       <header class="titlebar" data-tauri-drag-region>
         ${btn("new", "Nova nota (Ctrl+N)", icons.plus)}
+        ${btn("list", "Todas as notas", icons.notes)}
         <span class="spacer" data-tauri-drag-region></span>
         ${btn("toolbar", "Mostrar ou esconder formatação", icons.format)}
         ${btn("colors", "Cor da nota", icons.palette)}
@@ -259,6 +280,7 @@ export async function mountNote(root: HTMLElement, id: string) {
   const confirmEl = $<HTMLDivElement>(".confirm");
   const actions: Record<string, () => void> = {
     new: () => void api.newNote(),
+    list: () => void api.openNotesList(),
     toolbar: () => {
       current.showToolbar = !current.showToolbar;
       applyLook();
@@ -271,7 +293,17 @@ export async function mountNote(root: HTMLElement, id: string) {
     },
     settings: () => void api.openSettings(),
     delete: () => (confirmEl.hidden = false),
-    hide: () => void api.hideNote(note.id),
+    hide: async () => {
+      // Grava o que está pendente antes de fechar: o Rust relê do disco.
+      note.open = false;
+      persist.cancel();
+      try {
+        await api.saveNote(note);
+      } catch (e) {
+        console.error(e);
+      }
+      await api.hideNote(note.id);
+    },
     bold: () => editor.chain().focus().toggleBold().run(),
     italic: () => editor.chain().focus().toggleItalic().run(),
     underline: () => editor.chain().focus().toggleUnderline().run(),
@@ -435,6 +467,8 @@ export async function mountNote(root: HTMLElement, id: string) {
     syncToolbar();
   });
 
-  window.addEventListener("beforeunload", () => void api.saveNote(note));
+  // Não perde a digitação recente ao fechar, sair pela bandeja ou desligar.
+  window.addEventListener("beforeunload", () => persist.flush());
+  window.addEventListener("blur", () => persist.flush());
   syncToolbar();
 }

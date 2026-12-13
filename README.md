@@ -27,6 +27,7 @@ Os apps de nota adesiva que existem hoje fazem pouco: no Windows, a imagem colad
 
 - **Imagem colada que se ajusta à nota.** Cole uma imagem de qualquer tamanho e ela entra com a largura da nota. Depois é só arrastar os cantos para aumentar ou diminuir, mantendo a proporção.
 - **Formatação de verdade:** fonte, tamanho, cor do texto, marca-texto, negrito, itálico, sublinhado, tachado, listas, checklist e alinhamento.
+- **Todas as notas num lugar só.** A janela "Notas" mostra o começo de cada nota, com busca. Clique para abrir: a nota usada por último sobe para o topo, então a lista se organiza pelo seu uso. Fechar uma nota no X só tira ela da tela; ela só some se você apagar.
 - **Seletor de emojis embutido**, com busca em português, recentes e tons de pele (`Ctrl + .`).
 - **Configurável:** cor das notas, fonte e tamanho padrão, largura das imagens coladas, tema claro ou escuro, sempre no topo e mais.
 - **Seus dados ficam no seu computador.** Cada nota é um arquivo JSON e as imagens ficam em arquivos separados.
@@ -44,6 +45,12 @@ Os apps de nota adesiva que existem hoje fazem pouco: no Windows, a imagem colad
     <td align="center" width="50%">
       <img src="docs/screenshots/configuracoes.png" width="320" alt="Janela de configurações do GilNotes" /><br />
       <sub>Cor, fonte, tamanho, largura das imagens, tema e comportamento das janelas.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/screenshots/lista-de-notas.png" width="320" alt="Janela Notas do GilNotes com a lista de notas, busca e a nota usada por último no topo" /><br />
+      <sub>A janela "Notas": o começo de cada nota, busca e a usada por último sempre no topo. Abre pelo ícone da bandeja ou pelo botão de lista em qualquer nota.</sub>
     </td>
   </tr>
 </table>

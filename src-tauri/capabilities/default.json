@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissões das janelas de nota e de configurações",
-  "windows": ["note-*", "settings"],
+  "description": "Permissões das janelas de nota, de configurações e da lista de notas",
+  "windows": ["note-*", "settings", "notes-list"],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",

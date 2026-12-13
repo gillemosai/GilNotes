@@ -24,6 +24,8 @@ pub struct Note {
     pub open: bool,
     pub created_at: u64,
     pub updated_at: u64,
+    /// Último uso (criar, abrir pela lista ou editar). 0 = nota antiga.
+    pub last_used_at: u64,
 }
 
 impl Default for Note {
@@ -40,12 +42,48 @@ impl Default for Note {
             open: true,
             created_at: 0,
             updated_at: 0,
+            last_used_at: 0,
         }
     }
 }
 
-fn now() -> u64 {
+/// True quando o JSON do TipTap tem algum texto (fora espaços) ou imagem.
+fn json_has_content(v: &serde_json::Value) -> bool {
+    match v {
+        serde_json::Value::Object(map) => {
+            if map.get("type").and_then(|t| t.as_str()) == Some("image") {
+                return true;
+            }
+            if map.get("text").and_then(|t| t.as_str()).is_some_and(|t| !t.trim().is_empty()) {
+                return true;
+            }
+            map.get("content").is_some_and(json_has_content)
+        }
+        serde_json::Value::Array(items) => items.iter().any(json_has_content),
+        _ => false,
+    }
+}
+
+/// Nota com algo escrito ou colado (notas em branco não contam).
+#[allow(dead_code)]
+pub fn has_content(note: &Note) -> bool {
+    json_has_content(&note.content)
+}
+
+pub fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+impl Note {
+    /// Chave de ordenação da lista: último uso, ou a edição para notas antigas.
+    pub fn usage_key(&self) -> u64 {
+        if self.last_used_at == 0 { self.updated_at } else { self.last_used_at }
+    }
+}
+
+/// Ordena da nota usada mais recentemente para a mais antiga.
+pub fn sort_by_usage(notes: &mut [Note]) {
+    notes.sort_by(|a, b| b.usage_key().cmp(&a.usage_key()));
 }
 
 /// Só aceita ids gerados pelo app (evita caminhos como "../").
@@ -112,6 +150,7 @@ impl Store {
             always_on_top: s.new_notes_on_top,
             created_at: now(),
             updated_at: now(),
+            last_used_at: now(),
             ..Default::default()
         };
         self.save_note(&note)?;
@@ -200,6 +239,40 @@ fn collect_image_files(value: &serde_json::Value, out: &mut Vec<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn note_with(content: serde_json::Value) -> Note {
+        Note { content, ..Note::default() }
+    }
+
+    #[test]
+    fn has_content_cases() {
+        assert!(!has_content(&note_with(serde_json::Value::Null)));
+        let empty = serde_json::json!({"type": "doc", "content": [{"type": "paragraph"}]});
+        assert!(!has_content(&note_with(empty)));
+        let text = serde_json::json!({"type": "doc", "content": [
+            {"type": "paragraph", "content": [{"type": "text", "text": "oi"}]}]});
+        assert!(has_content(&note_with(text)));
+        let image = serde_json::json!({"type": "doc", "content": [
+            {"type": "image", "attrs": {"file": "a.png"}}]});
+        assert!(has_content(&note_with(image)));
+        let blank = serde_json::json!({"type": "doc", "content": [
+            {"type": "paragraph", "content": [{"type": "text", "text": "  \n "}]}]});
+        assert!(!has_content(&note_with(blank)));
+    }
+
+    #[test]
+    fn sorts_by_usage_key() {
+        let mk = |id: &str, used: u64, upd: u64| Note {
+            id: id.into(),
+            last_used_at: used,
+            updated_at: upd,
+            ..Note::default()
+        };
+        let mut notes = vec![mk("antiga", 0, 10), mk("usada", 50, 5), mk("meio", 0, 30)];
+        sort_by_usage(&mut notes);
+        let ids: Vec<&str> = notes.iter().map(|n| n.id.as_str()).collect();
+        assert_eq!(ids, vec!["usada", "meio", "antiga"]);
+    }
 
     #[test]
     fn rejects_path_traversal_ids() {

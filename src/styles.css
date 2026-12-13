@@ -228,3 +228,52 @@ body { background: var(--ui-bg); color: var(--ui-fg); overflow: hidden; }
 .settings select, .settings input[type="range"] { max-width: 280px; }
 .settings .hint { font-size: 12px; opacity: 0.75; margin: 4px 0; line-height: 1.4; }
 .settings .status { font-size: 12px; opacity: 0.7; }
+
+/* ---------- Lista de notas ---------- */
+.list { display: flex; flex-direction: column; height: 100%; padding: 8px 12px 0; }
+.list-head { display: flex; justify-content: space-between; }
+.list-head button, .card-del {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--ui-fg); cursor: pointer;
+}
+.list-head button:hover { background: color-mix(in srgb, var(--ui-fg) 12%, transparent); }
+.list h1 { margin: 4px 0 10px; font-size: 26px; font-weight: 600; }
+.list-search {
+  display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 34px;
+  border: 1px solid var(--ui-border); border-radius: 6px;
+  background: color-mix(in srgb, var(--ui-fg) 5%, var(--ui-bg));
+}
+.list-search:focus-within { border-color: color-mix(in srgb, var(--ui-fg) 50%, transparent); }
+.list-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ui-fg); font: inherit; font-size: 14px; }
+.list-cards { flex: 1; overflow-y: auto; margin: 10px -12px 0; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.list-empty { margin: 24px 0; text-align: center; opacity: 0.6; font-size: 14px; }
+.card {
+  --card-fg: #1f2328;
+  position: relative; flex: none; padding: 10px 12px 12px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #000 12%, transparent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  color: var(--card-fg); cursor: pointer;
+}
+.card.dark { --card-fg: #f2f2f2; }
+.card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+.card.open { border-color: color-mix(in srgb, var(--card-fg) 55%, transparent); }
+.card-time { position: absolute; top: 8px; right: 10px; font-size: 11px; opacity: 0.6; }
+.card-text {
+  margin: 0; padding-right: 40px; font-size: 14px; font-weight: 600; line-height: 1.35;
+  white-space: pre-wrap; word-break: break-word;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-text.empty { font-weight: 400; font-style: italic; opacity: 0.6; }
+.card-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; opacity: 0.55; vertical-align: middle; }
+.card-del { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; color: inherit; opacity: 0; transition: opacity 0.15s; }
+.card:hover .card-del, .card.confirming .card-del { opacity: 0.8; }
+.card-del:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.card-confirm { display: none; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; }
+.card.confirming .card-confirm { display: flex; }
+.card.confirming .card-del { display: none; }
+.card-confirm button {
+  padding: 2px 10px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 5px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.card-confirm button:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
