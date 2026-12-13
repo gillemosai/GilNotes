@@ -14,6 +14,7 @@ export interface Note {
   open: boolean;
   createdAt: number;
   updatedAt: number;
+  lastUsedAt: number;
 }
 
 export interface Settings {
@@ -40,6 +41,9 @@ export const api = {
   getNote: (id: string) => invoke<Note>("get_note", { id }),
   saveNote: (note: Note) => invoke<void>("save_note", { note }),
   newNote: () => invoke<Note>("new_note"),
+  listNotes: () => invoke<Note[]>("list_notes"),
+  openNote: (id: string) => invoke<void>("open_note", { id }),
+  openNotesList: () => invoke<void>("open_notes_list"),
   hideNote: (id: string) => invoke<void>("hide_note", { id }),
   deleteNote: (id: string) => invoke<void>("delete_note", { id }),
   setAlwaysOnTop: (id: string, value: boolean) => invoke<void>("set_always_on_top", { id, value }),

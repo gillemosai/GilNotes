@@ -8,11 +8,11 @@ mod settings;
 mod store;
 
 use settings::Settings;
-use store::{Note, Store};
+use store::{now, sort_by_usage, Note, Store};
 use tauri::{
     AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder,
     menu::{Menu, MenuItem, PredefinedMenuItem},
-    tray::TrayIconBuilder,
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
 
 pub use settings::apply_linux_compat_mode;
@@ -60,10 +60,30 @@ fn open_settings_window(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+fn open_notes_list_window(app: &AppHandle) -> tauri::Result<()> {
+    if let Some(win) = app.get_webview_window("notes-list") {
+        win.show()?;
+        win.set_focus()?;
+        return Ok(());
+    }
+    WebviewWindowBuilder::new(app, "notes-list", WebviewUrl::App("index.html?view=list".into()))
+        .title("GilNotes · Notas")
+        .inner_size(340.0, 560.0)
+        .min_inner_size(280.0, 300.0)
+        .build()?;
+    Ok(())
+}
+
+/// Avisa a lista de notas para se atualizar.
+fn notify_notes_changed(app: &AppHandle) {
+    let _ = app.emit("notes-changed", ());
+}
+
 fn create_and_open_note(app: &AppHandle) -> Result<Note, String> {
     let store = app.state::<Store>();
     let note = store.create_note().map_err(|e| e.to_string())?;
     open_note_window(app, &note).map_err(|e| e.to_string())?;
+    notify_notes_changed(app);
     Ok(note)
 }
 
@@ -78,6 +98,18 @@ fn show_all_notes(app: &AppHandle) {
     }
 }
 
+/// Reabre as notas que estavam abertas quando o app foi fechado.
+/// Devolve quantas abriu.
+fn restore_open_notes(app: &AppHandle) -> usize {
+    let store = app.state::<Store>();
+    store
+        .list_notes()
+        .iter()
+        .filter(|n| n.open)
+        .filter(|n| open_note_window(app, n).is_ok())
+        .count()
+}
+
 // ---------- Comandos chamados pela interface ----------
 
 #[tauri::command]
@@ -86,8 +118,43 @@ fn get_note(store: tauri::State<Store>, id: String) -> Result<Note, String> {
 }
 
 #[tauri::command]
-fn save_note(store: tauri::State<Store>, note: Note) -> Result<(), String> {
-    store.save_note(&note).map_err(|e| e.to_string())
+fn save_note(app: AppHandle, store: tauri::State<Store>, mut note: Note) -> Result<(), String> {
+    // A janela guarda uma cópia antiga do uso: vale o que está no disco,
+    // e editar o conteúdo conta como uso.
+    if let Some(old) = store.get_note(&note.id) {
+        // Notas antigas (sem uso gravado) fixam a data de agora em diante,
+        // para mover ou redimensionar a janela não mudar a ordem da lista.
+        let previous = if old.last_used_at == 0 { old.updated_at } else { old.last_used_at };
+        note.last_used_at = if old.content != note.content { now() } else { previous };
+    }
+    store.save_note(&note).map_err(|e| e.to_string())?;
+    notify_notes_changed(&app);
+    Ok(())
+}
+
+/// Todas as notas, da usada mais recentemente para a mais antiga.
+#[tauri::command]
+fn list_notes(store: tauri::State<Store>) -> Vec<Note> {
+    let mut notes = store.list_notes();
+    sort_by_usage(&mut notes);
+    notes
+}
+
+/// Abre (ou traz para frente) a nota e a leva para o topo da lista.
+#[tauri::command]
+fn open_note(app: AppHandle, store: tauri::State<Store>, id: String) -> Result<(), String> {
+    let mut note = store.get_note(&id).ok_or("nota não encontrada")?;
+    note.open = true;
+    note.last_used_at = now();
+    store.save_note(&note).map_err(|e| e.to_string())?;
+    open_note_window(&app, &note).map_err(|e| e.to_string())?;
+    notify_notes_changed(&app);
+    Ok(())
+}
+
+#[tauri::command]
+fn open_notes_list(app: AppHandle) -> Result<(), String> {
+    open_notes_list_window(&app).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -105,6 +172,7 @@ fn hide_note(app: AppHandle, store: tauri::State<Store>, id: String) -> Result<(
     if let Some(win) = app.get_webview_window(&note_label(&id)) {
         win.close().map_err(|e| e.to_string())?;
     }
+    notify_notes_changed(&app);
     Ok(())
 }
 
@@ -114,6 +182,7 @@ fn delete_note(app: AppHandle, store: tauri::State<Store>, id: String) -> Result
     if let Some(win) = app.get_webview_window(&note_label(&id)) {
         win.close().map_err(|e| e.to_string())?;
     }
+    notify_notes_changed(&app);
     Ok(())
 }
 
@@ -126,6 +195,7 @@ fn set_always_on_top(app: AppHandle, store: tauri::State<Store>, id: String, val
     if let Some(win) = app.get_webview_window(&note_label(&id)) {
         win.set_always_on_top(value).map_err(|e| e.to_string())?;
     }
+    notify_notes_changed(&app);
     Ok(())
 }
 
@@ -169,18 +239,28 @@ fn session_info() -> serde_json::Value {
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let new_i = MenuItem::with_id(app, "new", "Nova nota", true, None::<&str>)?;
-    let show_i = MenuItem::with_id(app, "show", "Mostrar todas as notas", true, None::<&str>)?;
+    let list_i = MenuItem::with_id(app, "list", "Todas as notas", true, None::<&str>)?;
+    let show_i = MenuItem::with_id(app, "show", "Abrir todas na tela", true, None::<&str>)?;
     let settings_i = MenuItem::with_id(app, "settings", "Configurações", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let quit_i = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&new_i, &show_i, &settings_i, &sep, &quit_i])?;
+    let menu = Menu::with_items(app, &[&new_i, &list_i, &show_i, &settings_i, &sep, &quit_i])?;
 
     let mut tray = TrayIconBuilder::with_id("gilnotes")
         .tooltip("GilNotes")
         .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                let _ = open_notes_list_window(tray.app_handle());
+            }
+        })
         .on_menu_event(|app, event| match event.id.as_ref() {
             "new" => {
                 let _ = create_and_open_note(app);
+            }
+            "list" => {
+                let _ = open_notes_list_window(app);
             }
             "show" => show_all_notes(app),
             "settings" => {
@@ -199,25 +279,24 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        // Abrir o app de novo só cria uma nota nova, sem segunda instância.
+        // Abrir o app de novo mostra a lista de notas.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            let _ = create_and_open_note(app);
+            let _ = open_notes_list_window(app);
         }))
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             let config_dir = app.path().app_config_dir()?;
             let store = Store::new(data_dir, config_dir)?;
-            let notes = store.list_notes();
             app.manage(store);
 
             build_tray(app.handle())?;
 
-            let open: Vec<_> = notes.iter().filter(|n| n.open).collect();
-            if open.is_empty() {
-                create_and_open_note(app.handle())?;
-            } else {
-                for note in open {
-                    open_note_window(app.handle(), note)?;
+            // Reabre as notas que estavam na tela; sem nenhuma, mostra a lista.
+            if restore_open_notes(app.handle()) == 0 {
+                if app.state::<Store>().list_notes().is_empty() {
+                    create_and_open_note(app.handle())?;
+                } else {
+                    open_notes_list_window(app.handle())?;
                 }
             }
             Ok(())
@@ -226,6 +305,9 @@ pub fn run() {
             get_note,
             save_note,
             new_note,
+            list_notes,
+            open_note,
+            open_notes_list,
             hide_note,
             delete_note,
             set_always_on_top,

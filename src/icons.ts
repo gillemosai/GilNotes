@@ -15,5 +15,7 @@ export const icons = {
   check: svg('<rect x="3" y="5" width="6" height="6" rx="1"/><path d="M4.5 8l1 1 2-2M13 8h8M3 17h6M13 17h8"/>'),
   align: svg('<path d="M3 6h18M3 12h12M3 18h16"/>'),
   image: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'),
+  search: svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'),
+  notes: svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
   eraser: svg('<path d="M20 20H7L3 16l10-10 7 7-3.5 3.5M6.5 13.5l5 5"/>'),
 };
